@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 418 101" width="418" height="101" role="img" aria-label="Digi Parichay QR by GLOBX">
+  <!-- ================================================================
+       Digi Parichay QR  —  horizontal lockup, LIGHT-ON-DARK variant
+       Use on the dark navy header / modal head (background #181848).
+       "d" = pale light blue, "Parichay" = cyan gradient,
+       tagline + rule = light grey, badge outlined so it stands off navy.
+       ================================================================ -->
+  <defs>
+    <linearGradient id="lp-navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#181848"/>
+      <stop offset="100%" stop-color="#0E0E2E"/>
+    </linearGradient>
+    <linearGradient id="lp-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#3FA1E0"/>
+      <stop offset="100%" stop-color="#A8D8F0"/>
+    </linearGradient>
+    <linearGradient id="lp-cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"  stop-color="#3FA1E0"/>
+      <stop offset="100%" stop-color="#A8D8F0"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(12,12)">
+    <!-- badge backdrop -->
+    <rect x="0" y="0" width="56" height="56" rx="14" ry="14" fill="url(#lp-navy)"/>
+    <!-- light outline so the badge is visible on the navy header -->
+    <rect x="1.5" y="1.5" width="53" height="53" rx="12.5" ry="12.5" fill="none" stroke="#A8D8F0" stroke-opacity="0.55" stroke-width="1.5"/>
+
+    <!-- stem of the "d" -->
+    <rect x="40" y="9"  width="8" height="38" rx="4" fill="url(#lp-blue)"/>
+
+    <!-- bowl of the "d": 4 QR finder modules -->
+    <rect x="10" y="19" width="12" height="12" rx="3" fill="url(#lp-cyan)"/>
+    <rect x="26" y="19" width="12" height="12" rx="3" fill="url(#lp-cyan)"/>
+    <rect x="29" y="22" width="6"  height="6"  rx="1.5" fill="#181848"/>
+    <rect x="10" y="35" width="12" height="12" rx="3" fill="url(#lp-cyan)"/>
+    <rect x="13" y="38" width="6"  height="6"  rx="1.5" fill="#181848"/>
+    <rect x="26" y="35" width="12" height="12" rx="3" fill="url(#lp-cyan)"/>
+  </g>
+
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="84" y="58" font-size="46" font-weight="800" letter-spacing="-1.5">
+      <tspan fill="#A8D8F0">d</tspan><tspan fill="url(#lp-blue)">Parichay</tspan>
+    </text>
+    <text x="85" y="82" font-size="13" font-weight="700" letter-spacing="5.5" fill="#8FA9C8">
+      DIGI PARICHAY QR
+    </text>
+  </g>
+
+  <rect x="84" y="92" width="318" height="1.2" fill="url(#lp-blue)" opacity="0.6"/>
+</svg>

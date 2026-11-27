@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Digi Parichay QR icon">
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#181848"/>
+      <stop offset="100%" stop-color="#0E0E2E"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B74B8"/>
+      <stop offset="100%" stop-color="#3FA1E0"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3FA1E0"/>
+      <stop offset="100%" stop-color="#A8D8F0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- badge -->
+  <rect x="2" y="2" width="60" height="60" rx="15" ry="15" fill="url(#navy)"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" ry="13" fill="none"
+        stroke="#A8D8F0" stroke-opacity="0.22" stroke-width="1"/>
+
+  <!-- stem of the "d" -->
+  <rect x="42" y="10" width="9" height="42" rx="4.5" fill="url(#blue)"/>
+
+  <!-- bowl: 4 QR finder modules, 13×13, gap 4 -->
+  <rect x="11" y="21" width="13" height="13" rx="3.2" fill="url(#cyan)"/>
+  <rect x="28" y="21" width="13" height="13" rx="3.2" fill="url(#cyan)"/>
+  <rect x="31" y="24" width="7"  height="7"  rx="1.6" fill="#181848"/>
+  <rect x="11" y="38" width="13" height="13" rx="3.2" fill="url(#cyan)"/>
+  <rect x="14" y="41" width="7"  height="7"  rx="1.6" fill="#181848"/>
+  <rect x="28" y="38" width="13" height="13" rx="3.2" fill="url(#cyan)"/>
+</svg>

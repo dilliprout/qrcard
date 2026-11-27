@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digi Parichay QR</title>
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+    <script src="lib/qrcode.min.js"></script>
+    <style>
+        :root {
+            --globx-navy: #181848;
+            --globx-blue: #1B74B8;
+            --globx-light-blue: #A8D8F0;
+            --globx-accent: #3FA1E0;
+            --text-dark: #333;
+            --text-light: #fff;
+            --page-bg: #eef2f7;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--page-bg);
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 34px 20px;
+        }
+
+        /* ============ Shell ============ */
+        .app {
+            background: #fff;
+            width: 100%;
+            max-width: 1120px;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(24, 24, 72, 0.16);
+            overflow: hidden;
+        }
+
+        /* ============ Header ============ */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 30px;
+            background: var(--globx-navy);
+            border-bottom: 3px solid var(--globx-blue);
+        }
+        .app-header .logo { height: 40px; width: auto; display: block; }
+        .logo-chip {
+            display: inline-flex;
+            align-items: center;
+            background: #fff;
+            padding: 7px 16px 7px 12px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+        .logo-chip .logo { height: 36px; width: auto; display: block; }
+        .modal-head .logo-chip { padding: 5px 14px 5px 10px; border-radius: 10px; }
+        .modal-head .logo-chip .logo { height: 30px; }
+        .app-header .menu { display: flex; gap: 8px; }
+        .menu-btn {
+            background: transparent;
+            color: #e7eefb;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 8px 20px;
+            border-radius: 22px;
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+        .menu-btn:hover,
+        .menu-btn:focus-visible {
+            background: var(--globx-blue);
+            border-color: var(--globx-blue);
+            outline: none;
+        }
+
+        /* ============ Body grid: form dominates, preview smaller ============ */
+        .app-body {
+            display: grid;
+            grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
+            align-items: stretch;
+        }
+
+        .form-panel { padding: 34px; background: #fff; }
+
+        .panel-title {
+            color: var(--globx-navy);
+            margin: 0 0 22px 0;
+            font-weight: 600;
+            font-size: 1.45rem;
+        }
+
+        /* ============ Form ============ */
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .input-group { margin-bottom: 15px; }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #666;
+        }
+        label .optional { color: #aaa; font-weight: 400; font-size: 0.8rem; }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="email"],
+        input[type="url"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--globx-blue);
+            box-shadow: 0 0 0 3px rgba(27, 116, 184, 0.15);
+        }
+
+        .phone-hint {
+            font-size: 0.72rem;
+            color: var(--globx-blue);
+            margin-top: 3px;
+            min-height: 1em;
+        }
+
+        .photo-upload-area {
+            border: 2px dashed #ccc;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            background: #fafafa;
+            transition: border-color 0.2s;
+        }
+        .photo-upload-area:hover { border-color: var(--globx-blue); }
+        #photo-input { display: none; }
+
+        .phone-note {
+            font-size: 0.78rem;
+            color: #888;
+            margin: 8px 0 0 0;
+        }
+
+        .form-actions {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 15px;
+            margin-top: 26px;
+        }
+
+        .btn {
+            background: var(--globx-blue);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn:hover { background: #15629e; transform: translateY(-1px); }
+        .btn.secondary { background: #5a6472; }
+        .btn.secondary:hover { background: #47505c; }
+
+        /* ============ Preview panel ============ */
+        .preview-panel {
+            padding: 30px 24px;
+            background: var(--globx-navy);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .preview-panel h3 {
+            margin: 0 0 18px 0;
+            font-weight: 600;
+            font-size: 1.05rem;
+            letter-spacing: 0.4px;
+        }
+
+        .card-frame {
+            width: 250px;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+            margin-bottom: 22px;
+        }
+        .card-top {
+            padding: 26px 16px 20px;
+            background: linear-gradient(180deg, var(--globx-blue) 0%, var(--globx-accent) 100%);
+        }
+        .avatar {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            background: rgba(255, 255, 255, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .card-name { margin: 0; font-size: 1.15rem; font-weight: 700; color: #fff; }
+        .card-title { margin: 3px 0 0; font-size: 0.86rem; color: #eaf4fd; }
+        .card-company {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 4px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--globx-navy);
+            background: #fff;
+            border-radius: 20px;
+        }
+        .card-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 14px;
+            background: #f8f9fa;
+        }
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.72rem;
+            color: var(--globx-navy);
+            background: #fff;
+            border-radius: 10px;
+            padding: 8px 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+        }
+        .action-icon { width: 22px; height: 22px; margin-bottom: 4px; fill: var(--globx-blue); }
+
+        .scan-label {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .qr-display {
+            background: #fff;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            margin-bottom: 18px;
+        }
+        #qrcode-canvas { display: block; max-width: 100%; height: auto; }
+
+        .download-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 260px;
+            margin-bottom: 14px;
+        }
+
+        .preview-foot {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.55);
+            margin-top: auto;
+        }
+
+        /* ============ About modal ============ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(14, 14, 46, 0.65);
+            z-index: 2000;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 760px;
+            max-height: 88vh;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+        }
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: var(--globx-navy);
+        }
+        .modal-head img { height: 38px; width: auto; display: block; }
+        .modal-close {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.25rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .modal-close:hover { background: rgba(255, 255, 255, 0.3); }
+        .modal-body { padding: 26px 28px 30px; overflow-y: auto; }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+        .about-block { display: flex; gap: 14px; align-items: flex-start; }
+        .about-block img { width: 44px; height: 44px; flex: 0 0 auto; margin-top: 2px; }
+        .about-block h3 {
+            margin: 0 0 6px;
+            font-size: 1rem;
+            color: var(--globx-navy);
+            font-weight: 700;
+        }
+        .about-block p {
+            margin: 0 0 8px;
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: #555;
+        }
+        .about-block .full-name { color: var(--globx-blue); font-weight: 600; }
+        .about-block .contact-line { font-size: 0.78rem; color: #888; }
+        .about-block a { color: var(--globx-blue); text-decoration: none; }
+        .about-block a:hover { text-decoration: underline; }
+
+        .about-foot {
+            margin-top: 22px;
+            padding-top: 14px;
+            border-top: 1px solid #eef1f6;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #aab2c0;
+        }
+
+        /* ============ Toast ============ */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: var(--globx-navy);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            display: none;
+            z-index: 2500;
+        }
+
+        /* ============ Responsive ============ */
+        @media (max-width: 860px) {
+            .app-body { grid-template-columns: 1fr; }
+            .form-panel { padding: 26px; }
+            .input-row { grid-template-columns: 1fr; gap: 0; }
+            .about-grid { grid-template-columns: 1fr; }
+            .app-header { padding: 12px 18px; }
+            .app-header .logo { height: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <!-- ============ Header ============ -->
+    <header class="app-header">
+        <span class="logo-chip">
+            <img src="assets/logo.svg" alt="Digi Parichay QR" class="logo">
+        </span>
+        <nav class="menu">
+            <button class="menu-btn" type="button" onclick="openAbout()">About</button>
+        </nav>
+    </header>
+
+    <div class="app-body">
+        <!-- ============ Input panel (dominant) ============ -->
+        <section class="form-panel">
+            <h2 class="panel-title">Your Contact Card</h2>
+
+            <div class="photo-upload-area" onclick="document.getElementById('photo-input').click()">
+                <span id="photo-text">📷 Upload Profile Image (Optional)</span>
+                <input type="file" id="photo-input" accept="image/*">
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="first-name">First Name</label>
+                    <input type="text" id="first-name" placeholder="John">
+                </div>
+                <div class="input-group">
+                    <label for="last-name">Last Name</label>
+                    <input type="text" id="last-name" placeholder="Doe">
+                </div>
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="mobile">Mobile</label>
+                    <input type="tel" id="mobile" placeholder="98765 43210">
+                    <div class="phone-hint" id="hint-mobile"></div>
+                </div>
+                <div class="input-group">
+                    <label for="phone">Phone <span class="optional">(Optional)</span></label>
+                    <input type="tel" id="phone" placeholder="011 2345 6789">
+                    <div class="phone-hint" id="hint-phone"></div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="fax">Fax <span class="optional">(Optional)</span></label>
+                <input type="tel" id="fax" placeholder="022 2345 6789">
+                <div class="phone-hint" id="hint-fax"></div>
+            </div>
+
+            <div class="input-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="john.doe@globx.co.in">
+            </div>
+
+            <div class="input-group">
+                <label for="membership">Professional Membership <span class="optional">(e.g. IEEE, IETE, ACM)</span></label>
+                <input type="text" id="membership" placeholder="IEEE Senior Member">
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="company">Company Name</label>
+                    <input type="text" id="company" placeholder="GLOBX">
+                </div>
+                <div class="input-group">
+                    <label for="title">Job Title</label>
+                    <input type="text" id="title" placeholder="Software Engineer">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="website">Website URL</label>
+                <input type="url" id="website" placeholder="https://www.globx.co.in">
+            </div>
+
+            <p class="phone-note">
+                <strong>Phone numbers:</strong> Indian numbers are stored with the
+                <strong>+91</strong> country code automatically (e.g. 98765 43210 &rarr;
+                +91 98765 43210). Paste a number that already has a country code
+                (e.g. +1 415 555 0100) to keep it as-is.
+            </p>
+
+            <div class="form-actions">
+                <button class="btn secondary" id="btn-save" type="button">Save Details</button>
+                <button class="btn" id="btn-generate" type="button">Generate QR Code</button>
+            </div>
+        </section>
+
+        <!-- ============ Preview panel (smaller) ============ -->
+        <aside class="preview-panel">
+            <h3>Live Card Preview</h3>
+
+            <div class="card-frame">
+                <div class="card-top">
+                    <div class="avatar" id="preview-avatar">?</div>
+                    <h3 class="card-name" id="prev-name">Your Name</h3>
+                    <div class="card-title" id="prev-title">Job Title</div>
+                    <div class="card-company" id="prev-company">GLOBX</div>
+                </div>
+                <div class="card-actions">
+                    <div class="action-btn">
+                        <svg class="action-icon" viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.88l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+                        Call
+                    </div>
+                    <div class="action-btn">
+                        <svg class="action-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                        Email
+                    </div>
+                    <div class="action-btn">
+                        <svg class="action-icon" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                        Web
+                    </div>
+                </div>
+            </div>
+
+            <div class="scan-label">Scan to Save Contact</div>
+            <div class="qr-display">
+                <canvas id="qrcode-canvas"></canvas>
+            </div>
+
+            <div class="download-buttons">
+                <button class="btn" type="button" onclick="downloadQRImage()">Download QR</button>
+                <button class="btn secondary" type="button" onclick="downloadVCF()">Download .vcf</button>
+            </div>
+
+            <div class="preview-foot">Digi Parichay QR &middot; A GLOBX product</div>
+        </aside>
+    </div>
+</div>
+
+<!-- ============ About modal (hidden by default) ============ -->
+<div class="modal-overlay" id="about-modal" onclick="modalBackdrop(event)">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="about-heading">
+        <div class="modal-head">
+            <span class="logo-chip">
+                <img src="assets/logo.svg" alt="Digi Parichay QR" class="logo">
+            </span>
+            <button class="modal-close" type="button" onclick="closeAbout()" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="about-grid">
+                <div class="about-block">
+                    <img src="assets/icon.svg" alt="Digi Parichay QR icon">
+                    <div>
+                        <h3 id="about-heading">Digi Parichay QR</h3>
+                        <p>
+                            <span class="full-name">Digi Parichay QR</span> (shown as
+                            <strong>dParichay</strong>) is GLOBX&rsquo;s free, browser-based
+                            digital business card generator. Enter your details once and the
+                            app builds a vCard QR code that anyone can scan to save your
+                            contact instantly &mdash; name, company, mobile, phone, fax,
+                            email, professional membership, website, and profile photo.
+                        </p>
+                        <p>
+                            It works fully offline: no signup, no server, and no contact
+                            data ever leaves your device. Everything is generated inside
+                            your own browser.
+                        </p>
+                    </div>
+                </div>
+                <div class="about-block">
+                    <img src="assets/icon.svg" alt="GLOBX icon">
+                    <div>
+                        <h3>About GLOBX</h3>
+                        <p>
+                            <strong>GLOBX System &amp; Network Pvt. Ltd.</strong> is an IT
+                            services and solutions company headquartered in Bhubaneswar,
+                            Odisha, India. GLOBX delivers enterprise software, managed
+                            security, cloud, and AI-driven solutions to clients across
+                            sectors &mdash; including a dedicated lab-as-a-service arm that
+                            powers AI/ML experimentation for higher-education institutions.
+                        </p>
+                        <p class="contact-line">
+                            Room 208 &amp; 209, 2nd Floor, Odyssa Business Center,
+                            Rasulghar, Bhubaneswar 751010 &middot;
+                            <a href="tel:+916742546464">+91 0674 2546464</a> &middot;
+                            <a href="mailto:business@globx.co.in">business@globx.co.in</a> &middot;
+                            <a href="https://www.globx.co.in" target="_blank" rel="noopener">www.globx.co.in</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="about-foot">
+                Digi Parichay QR &copy; 2026 GLOBX System &amp; Network Pvt. Ltd. &middot;
+                All contact data stays in your browser.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast">Details saved successfully!</div>
+
+<script>
+    let photoDataURL = null;
+
+    const inputs = [
+        'first-name', 'last-name', 'mobile', 'phone', 'fax',
+        'email', 'membership', 'company', 'title', 'website'
+    ];
+
+    // ---------- Live preview ----------
+    inputs.forEach(id => {
+        document.getElementById(id).addEventListener('input', updatePreview);
+    });
+
+    // Normalise a phone number to E.164.
+    // Indian numbers (10 digits, or 11 digits starting with 0) get +91 by default.
+    // Numbers that already carry a country code (+, 00, or a 91 prefix) are kept as-is.
+    function normalizePhone(raw) {
+        const s = (raw || '').trim();
+        if (!s) return '';
+        const digits = s.replace(/\D/g, '');
+        if (!digits) return '';
+        if (s[0] === '+') return '+' + digits;
+        if (s.startsWith('00')) return '+' + digits.slice(2);
+        if (digits.length === 10) return '+91' + digits;
+        if (digits.length === 11 && digits[0] === '0') return '+91' + digits.slice(1);
+        if (digits.length === 12 && digits.startsWith('91')) return '+' + digits;
+        if (digits.length >= 11) return '+' + digits;
+        return '+91' + digits;
+    }
+
+    function refreshPhoneHints() {
+        ['mobile', 'phone', 'fax'].forEach(id => {
+            const el = document.getElementById('hint-' + id);
+            if (!el) return;
+            const norm = normalizePhone(document.getElementById(id).value);
+            el.textContent = norm ? 'Stored as ' + norm : '';
+        });
+    }
+
+    function updatePreview() {
+        refreshPhoneHints();
+
+        const first = document.getElementById('first-name').value;
+        const last = document.getElementById('last-name').value;
+        const company = document.getElementById('company').value;
+        const title = document.getElementById('title').value;
+
+        document.getElementById('prev-name').textContent = (first + ' ' + last).trim() || 'Your Name';
+        document.getElementById('prev-title').textContent = title || 'Job Title';
+        document.getElementById('prev-company').textContent = company || 'GLOBX';
+
+        const avatar = document.getElementById('preview-avatar');
+        if (photoDataURL) {
+            avatar.innerHTML = '<img src="' + photoDataURL + '" alt="Profile">';
+        } else {
+            const initial = ((first[0] || '') + (last[0] || '')).toUpperCase();
+            avatar.textContent = initial || '?';
+        }
+    }
+
+    // ---------- Buttons ----------
+    document.getElementById('btn-save').addEventListener('click', saveDetails);
+    document.getElementById('btn-generate').addEventListener('click', generateQR);
+
+    // ---------- Photo upload ----------
+    document.getElementById('photo-input').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (event) {
+            photoDataURL = event.target.result;
+            document.getElementById('photo-text').textContent = '📷 Image Uploaded';
+            updatePreview();
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // ---------- Toast ----------
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    // ---------- Persistence ----------
+    function saveDetails() {
+        const details = {};
+        inputs.forEach(id => { details[id] = document.getElementById(id).value; });
+        details.photo = photoDataURL;
+        localStorage.setItem('digi_parichay_contact_details', JSON.stringify(details));
+        showToast('Details saved successfully!');
+    }
+
+    function loadDetails() {
+        const saved = localStorage.getItem('digi_parichay_contact_details');
+        if (!saved) return;
+        try {
+            const details = JSON.parse(saved);
+            inputs.forEach(id => {
+                if (details[id]) document.getElementById(id).value = details[id];
+            });
+            if (details.photo) {
+                photoDataURL = details.photo;
+                document.getElementById('photo-text').textContent = '📷 Image Uploaded';
+            }
+        } catch (err) {
+            console.warn('Could not restore saved details:', err);
+        }
+        updatePreview();
+    }
+
+    // ---------- vCard ----------
+    function buildVCF() {
+        const val = id => document.getElementById(id).value;
+        const first = val('first-name');
+        const last = val('last-name');
+        const company = val('company');
+        const title = val('title');
+        const email = val('email');
+        const membership = val('membership');
+        const website = val('website');
+
+        const lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+        const fullName = (first + ' ' + last).trim() || 'Unknown';
+        lines.push('FN:' + fullName);
+        lines.push('N:' + last + ';' + first);
+        if (company) lines.push('ORG:' + company);
+        if (title) lines.push('TITLE:' + title);
+
+        const mobile = normalizePhone(val('mobile'));
+        const phone = normalizePhone(val('phone'));
+        const fax = normalizePhone(val('fax'));
+        if (mobile) lines.push('TEL;TYPE=CELL:' + mobile);
+        if (phone) lines.push('TEL;TYPE=WORK:' + phone);
+        if (fax) lines.push('TEL;TYPE=FAX:' + fax);
+        if (email) lines.push('EMAIL:' + email);
+        if (membership) lines.push('NOTE:Professional Membership: ' + membership);
+        if (website) lines.push('URL:' + website);
+
+        if (photoDataURL && photoDataURL.length < 4000) {
+            lines.push('PHOTO;ENCODING=b;TYPE=JPEG:' + photoDataURL.split(',')[1]);
+        }
+
+        lines.push('END:VCARD');
+        return lines.join('\r\n');
+    }
+
+    // ---------- QR ----------
+    function generateQR() {
+        const data = buildVCF();
+        const canvas = document.getElementById('qrcode-canvas');
+        const ctx = canvas.getContext('2d');
+
+        try {
+            const qr = QRCode.create(data, { errorCorrectionLevel: 'M' });
+            const size = qr.modules.size;
+            const modules = qr.modules.data;
+            const margin = 2;
+            const scale = 4;
+
+            canvas.width = (size + margin * 2) * scale;
+            canvas.height = (size + margin * 2) * scale;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#181848'; // Digi Parichay navy
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    if (modules[y * size + x]) {
+                        ctx.fillRect((x + margin) * scale, (y + margin) * scale, scale, scale);
+                    }
+                }
+            }
+        } catch (err) {
+            console.error('QR generation failed:', err);
+            alert('Error generating QR code. Please check your inputs.');
+        }
+    }
+
+    function downloadQRImage() {
+        const canvas = document.getElementById('qrcode-canvas');
+        const link = document.createElement('a');
+        link.download = 'digi-parichay-qr.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    }
+
+    function downloadVCF() {
+        const blob = new Blob([buildVCF()], { type: 'text/vcard' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'digi-parichay.vcf';
+        link.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // ---------- About modal ----------
+    function openAbout() {
+        document.getElementById('about-modal').classList.add('open');
+    }
+    function closeAbout() {
+        document.getElementById('about-modal').classList.remove('open');
+    }
+    function modalBackdrop(event) {
+        if (event.target.id === 'about-modal') closeAbout();
+    }
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeAbout();
+    });
+
+    // ---------- Init ----------
+    window.addEventListener('load', () => {
+        loadDetails();
+
+        // Prefill from the URL query string, e.g. ?first-name=John&email=a@b.com
+        const params = new URLSearchParams(window.location.search);
+        inputs.forEach(id => {
+            const value = params.get(id);
+            if (value) document.getElementById(id).value = value;
+        });
+        const photo = params.get('photo');
+        if (photo) {
+            photoDataURL = photo;
+            document.getElementById('photo-text').textContent = '📷 Image Uploaded';
+        }
+
+        updatePreview();
+
+        // Render the QR immediately if the URL asks for it (?generate=1)
+        if (params.get('generate') === '1') generateQR();
+    });
+</script>
+
+</body>
+</html>
